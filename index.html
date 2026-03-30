@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>✨ QR Canvas — instant link to QR code</title>
+  <!-- QR Code Library (node-qrcode) – lightweight, canvas-based, reliable -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      padding: 1.5rem;
+    }
+
+    /* main card */
+    .qr-card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(0px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 2rem 1.8rem 2.2rem 1.8rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    @media (max-width: 480px) {
+      .qr-card {
+        padding: 1.5rem;
+        border-radius: 1.8rem;
+      }
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1A2A3F, #2C3E50);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sub {
+      color: #5b6f82;
+      font-size: 0.9rem;
+      border-left: 3px solid #3b82f6;
+      padding-left: 0.75rem;
+      margin-bottom: 1.8rem;
+      font-weight: 450;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.8rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #2c3e4e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    label i {
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .link-input {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      font-size: 1rem;
+      font-family: 'Monaco', 'Menlo', 'Fira Code', monospace;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 1.5rem;
+      transition: all 0.2s;
+      color: #0f172a;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    .link-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      flex: 1;
+      background: #f1f5f9;
+      border: none;
+      padding: 0.8rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #dce3ec;
+      color: #1e293b;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.02);
+    }
+
+    .btn-primary {
+      background: #0f172a;
+      border: none;
+      color: white;
+      box-shadow: 0 8px 18px -8px rgba(15,23,42,0.3);
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: white;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .qr-visual {
+      background: #ffffff;
+      border-radius: 1.8rem;
+      padding: 1.2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 1.4rem;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 8px 20px -8px rgba(0,0,0,0.1);
+      border: 1px solid rgba(203, 213, 225, 0.5);
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      border-radius: 1rem;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .error-message {
+      background: #fff0f0;
+      color: #b91c1c;
+      padding: 0.75rem 1rem;
+      border-radius: 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-left: 4px solid #ef4444;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .info-note {
+      font-size: 0.7rem;
+      color: #6c7f8f;
+      text-align: center;
+      margin-top: 1.2rem;
+      background: #f1f5f9;
+      padding: 0.5rem;
+      border-radius: 2rem;
+      display: inline-block;
+      width: auto;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #7e8c9e;
+      margin-top: 1.5rem;
+      border-top: 1px solid #e9edf2;
+      padding-top: 1rem;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="qr-card">
+  <div class="flex-between">
+    <h1>📱 QR•forge</h1>
+    <span style="font-size: 1.8rem;">⚡</span>
+  </div>
+  <div class="sub">Generate high-quality QR codes from any link — instant & offline-ready</div>
+
+  <!-- Input section -->
+  <div class="input-group">
+    <label>🔗 <span>LINK OR TEXT</span></label>
+    <input type="text" id="linkInput" class="link-input" placeholder="https:// or any text..." value="https://example.com/awesome-qr">
+  </div>
+
+  <div class="button-row">
+    <button id="generateBtn" class="btn btn-primary">✨ Generate QR</button>
+    <button id="downloadBtn" class="btn btn-secondary">💾 Save as PNG</button>
+  </div>
+
+  <!-- QR code canvas display -->
+  <div class="qr-visual">
+    <canvas id="qrCanvas" width="220" height="220" style="width:100%; max-width:220px; height:auto; aspect-ratio:1/1"></canvas>
+  </div>
+
+  <!-- Error / feedback area -->
+  <div id="errorMsg" class="error-message"></div>
+
+  <div class="info-note">
+    ⚡ Any link, text, or contact data — works instantly. Click "Generate QR" after pasting.
+  </div>
+  <footer>
+    ✨ dynamic QR · pure browser · canvas based
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // DOM elements
+    const inputField = document.getElementById('linkInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const canvasElem = document.getElementById('qrCanvas');
+    const errorDiv = document.getElementById('errorMsg');
+
+    // QR code configuration (clean, sharp, classic black&white)
+    const qrOptions = {
+      width: 220,               // matches canvas dimensions
+      margin: 2,               // quiet zone
+      color: {
+        dark: '#1e2a3a',       // deep charcoal (modern but high contrast)
+        light: '#FFFFFF'
+      },
+      errorCorrectionLevel: 'M'   // good balance for links
+    };
+
+    // Helper: show error message (with auto-hide optional, but we keep until next success)
+    function showError(message) {
+      errorDiv.textContent = message;
+      errorDiv.classList.add('show');
+      // auto-hide after 4 seconds? not necessary but improves UX
+      setTimeout(() => {
+        if (errorDiv.textContent === message) {
+          // optional: don't hide if another error appears
+          // but we keep until next action
+        }
+      }, 4500);
+    }
+
+    function hideError() {
+      errorDiv.classList.remove('show');
+      errorDiv.textContent = '';
+    }
+
+    // Generate QR code from input value (trimmed)
+    function generateQRCode() {
+      let rawText = inputField.value;
+      if (!rawText) {
+        showError('❌ Please enter a link or text — field cannot be empty.');
+        return;
+      }
+
+      const trimmedText = rawText.trim();
+      if (trimmedText === '') {
+        showError('❌ Empty input. Type a valid URL or any text.');
+        return;
+      }
+
+      // defensive: if QRCode library not loaded (rare)
+      if (typeof QRCode === 'undefined') {
+        showError('⚠️ QR library failed to load. Refresh the page or check connection.');
+        return;
+      }
+
+      // clear any previous error before attempt
+      hideError();
+
+      // generate QR code on canvas (async, callback style)
+      QRCode.toCanvas(canvasElem, trimmedText, qrOptions, function (error) {
+        if (error) {
+          console.warn("QR generation error:", error);
+          // Human-friendly message based on error
+          let friendlyMsg = '⚠️ Could not generate QR code. ';
+          if (error.message && error.message.includes('code length overflow')) {
+            friendlyMsg += 'Text is too long for standard QR. Please shorten the link or text.';
+          } else if (error.message && error.message.includes('invalid')) {
+            friendlyMsg += 'Invalid input format. Try a standard link (http:// or text).';
+          } else {
+            friendlyMsg += 'Please check the input length or special characters.';
+          }
+          showError(friendlyMsg);
+          // on error we keep previous canvas content unchanged (no visual regression)
+          return;
+        }
+        // Success: ensure no error visible
+        hideError();
+        // small micro interaction: subtle pulse effect could be added but not needed
+      });
+    }
+
+    // Download generated QR code as PNG (uses current canvas content)
+    function downloadQR() {
+      // if canvas is blank or not yet generated? check if canvas has actual pixel data
+      // simple: try to get dataURL, even if white (user may generate anyway)
+      // but we encourage generation first: if canvas is empty / all white? better prompt
+      // we check if canvas has any non-white content? but to be user-friendly: if no prior generation (empty canvas state)
+      // we trigger generation? better show message if canvas is default empty.
+      // but on page load we auto-generate default link, so it's rarely empty.
+      // still, safe guard: if canvas data is completely transparent/white maybe not generated.
+      try {
+        // check if canvas has content: we look at pixel data? less aggressive: we test if the canvas has been drawn by library
+        // but to avoid false positive, we generate a warning but still allow download.
+        const dataURL = canvasElem.toDataURL('image/png');
+        if (dataURL === canvasElem.toDataURL('image/png') && dataURL.length < 500) {
+          // edge: extremely small dataURL could be blank? but just in case.
+          // We'll allow download but inform user if it seems empty.
+        }
+        const link = document.createElement('a');
+        const timestamp = new Date().toISOString().slice(0,19).replace(/:/g, '-');
+        let filename = `qrcode_${timestamp}.png`;
+        // optional: get first part of link as name
+        const inputPreview = inputField.value.trim().substring(0, 30).replace(/[^a-z0-9]/gi, '_');
+        if (inputPreview) filename = `qr_${inputPreview}_${timestamp}.png`;
+        link.download = filename;
+        link.href = dataURL;
+        link.click();
+      } catch (err) {
+        showError('❌ Unable to download QR code. Canvas may be empty or restricted.');
+      }
+    }
+
+    // initial generation: default link from input field (example.com)
+    function initDefaultQR() {
+      if (typeof QRCode !== 'undefined' && canvasElem) {
+        const defaultText = inputField.value.trim() || "https://example.com";
+        QRCode.toCanvas(canvasElem, defaultText, qrOptions, function (err) {
+          if (err) {
+            console.warn("Initial QR generation failed, but user can generate manually.");
+            // fallback: show error but still functional
+            showError('⚠️ Default QR preview failed. Click "Generate QR" to create code.');
+          } else {
+            hideError();
+          }
+        });
+      } else {
+        console.warn("QRCode lib not ready for init");
+      }
+    }
+
+    // Event listeners
+    generateBtn.addEventListener('click', generateQRCode);
+    downloadBtn.addEventListener('click', downloadQR);
+
+    // Press Enter in input field triggers generation
+    inputField.addEventListener('keypress', function(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        generateQRCode();
+      }
+    });
+
+    // additional UX: If user clicks generate with same value, it refreshes QR (good)
+    // also for empty, show error.
+    // small polish: when input changes and loses focus? not needed but nice to show note? no
+
+    // Make sure QRCode library is fully loaded before init
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        // small delay to ensure everything is ready (optional)
+        setTimeout(() => {
+          initDefaultQR();
+        }, 50);
+      });
+    } else {
+      setTimeout(() => {
+        initDefaultQR();
+      }, 50);
+    }
+
+    // fallback: if QRCode undefined after 500ms, show friendly error
+    setTimeout(() => {
+      if (typeof QRCode === 'undefined') {
+        showError('❌ QR library not loaded. Please check internet & reload. The generator requires network for first load.');
+      } else if (canvasElem && !canvasElem.getContext('2d').getImageData(0,0,1,1)) {
+        // minor: if canvas is completely blank maybe show tip
+        if (!inputField.value.trim()) {
+          // do nothing
+        }
+      }
+    }, 800);
+  })();
+</script>
+</body>
+</html>
